@@ -200,3 +200,117 @@ html[lang="bn"] {
     display: none;
   }
 }
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+  }
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 4px;
+  }
+}
+@utility store-width {
+  width: calc(100% - 48px);
+  max-width: 1160px;
+  margin-inline: auto;
+}
+@utility shop-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 6px;
+  padding: 13px 21px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 12px;
+  font-weight: 600;
+  transition: filter 0.2s;
+  &:hover {
+    filter: brightness(0.95);
+  }
+}
+@utility counter {
+  position: absolute;
+  top: -7px;
+  right: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 9px;
+}
+@utility eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--primary);
+}
+@utility section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  & h2 {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 500;
+    margin-top: 5px;
+    letter-spacing: -0.025em;
+  }
+}
+@utility carousel-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+}
+@utility mobile-nav {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--primary);
+}
+@media (max-width: 640px) {
+  .store-width {
+    width: calc(100% - 28px);
+  }
+  .section-heading h2 {
+    font-size: 24px;
+  }
+  .bg-hero-fade {
+    background-image: linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--primary) 15%, white) 0%,
+      color-mix(in oklab, var(--primary) 12%, white) 35%,
+      color-mix(in oklab, var(--primary) 12%, transparent) 100%
+    );
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}

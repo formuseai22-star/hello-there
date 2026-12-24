@@ -29,6 +29,8 @@ describe("WhatsApp ordering", () => {
     const withShades = { inStock: true, variants: [{ id: "v1", name: "Ruby Red", hex: "#b0122b" }] };
     expect(canOrder(withShades, "")).toBe(false);
     expect(canOrder(withShades, "v1")).toBe(true);
+    expect(canOrder(withShades, "missing-shade")).toBe(false);
+    expect(canOrder({ ...withShades, inStock: false }, "v1")).toBe(false);
     expect(canOrder({ inStock: true, variants: [] }, "")).toBe(true);
   });
 
