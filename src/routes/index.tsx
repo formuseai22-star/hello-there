@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { ClientOnly, createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
 import {
@@ -169,8 +169,8 @@ function Index() {
             }}
           >
             <Search size={17} className="text-muted-foreground" />
+            <ClientOnly fallback={<span className="min-w-0 flex-1 px-3 text-sm text-muted-foreground">{t("searchPlaceholder")}</span>}>
             <input
-              style={{ backgroundColor: "transparent" }}
               aria-label={t("search")}
               placeholder={t("searchPlaceholder")}
               value={q}
@@ -182,6 +182,7 @@ function Index() {
               }
               className="min-w-0 flex-1 bg-transparent px-3 text-sm outline-hidden"
             />
+            </ClientOnly>
             <button aria-label={t("search")} className="text-primary">
               <ArrowRight size={17} />
             </button>
