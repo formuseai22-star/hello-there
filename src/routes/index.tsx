@@ -1,5 +1,6 @@
 import { ClientOnly, createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { BannerVideo } from "@/components/admin/BannerVideo";
 import { z } from "zod";
 import {
   ArrowRight,
@@ -151,7 +152,16 @@ function Index() {
             className="flex items-center gap-2.5"
             aria-label={lt(data.settings.brandName)}
           >
-            <img src="/favicon.svg" alt="" width={40} height={40} />
+            <img
+              src={data.settings.logoUrl || "/favicon.svg"}
+              alt=""
+              width={40}
+              height={40}
+              className="size-10 object-contain"
+              onError={(e) => {
+                e.currentTarget.src = "/favicon.svg";
+              }}
+            />
             <span>
               <span className="block font-display text-2xl font-semibold tracking-tight">
                 {lt(data.settings.brandName)}
@@ -169,19 +179,25 @@ function Index() {
             }}
           >
             <Search size={17} className="text-muted-foreground" />
-            <ClientOnly fallback={<span className="min-w-0 flex-1 px-3 text-sm text-muted-foreground">{t("searchPlaceholder")}</span>}>
-            <input
-              aria-label={t("search")}
-              placeholder={t("searchPlaceholder")}
-              value={q}
-              onChange={(e) =>
-                void navigate({
-                  search: (prev) => ({ ...prev, q: e.target.value || undefined }),
-                  replace: true,
-                })
+            <ClientOnly
+              fallback={
+                <span className="min-w-0 flex-1 px-3 text-sm text-muted-foreground">
+                  {t("searchPlaceholder")}
+                </span>
               }
-              className="min-w-0 flex-1 bg-transparent px-3 text-sm outline-hidden"
-            />
+            >
+              <input
+                aria-label={t("search")}
+                placeholder={t("searchPlaceholder")}
+                value={q}
+                onChange={(e) =>
+                  void navigate({
+                    search: (prev) => ({ ...prev, q: e.target.value || undefined }),
+                    replace: true,
+                  })
+                }
+                className="min-w-0 flex-1 bg-transparent px-3 text-sm outline-hidden"
+              />
             </ClientOnly>
             <button aria-label={t("search")} className="text-primary">
               <ArrowRight size={17} />
@@ -218,6 +234,9 @@ function Index() {
               <ShoppingBag size={22} />
               <span className="counter">{s.cartCount}</span>
             </button>
+            <Link to="/admin" search={{}} className="text-xs text-muted-foreground">
+              {t("admin")}
+            </Link>
           </div>
         </div>
         <nav aria-label={t("categories")} className="border-y">
@@ -262,6 +281,13 @@ function Index() {
               first
               className="absolute inset-0 -z-10 h-full w-full object-cover object-[68%_center]"
             />
+            {data.settings.heroVideoEnabled && data.settings.heroVideoUrl && (
+              <BannerVideo
+                key={data.settings.heroVideoUrl}
+                url={data.settings.heroVideoUrl}
+                poster={hero.image}
+              />
+            )}
             <div className="absolute inset-0 -z-10 bg-hero-fade" />
             <div className="max-w-xl px-7 py-16 sm:px-14 sm:py-20">
               <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-card/70 px-3 py-1.5 text-[11px] font-semibold tracking-wide text-primary">

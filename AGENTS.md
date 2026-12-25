@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Admin prototype
+- Keep Admin editing controls in src/components/admin and validation in src/store; /admin is a browser-local prototype gate, not privileged authentication, because this MVP explicitly uses local preview data.

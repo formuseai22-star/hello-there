@@ -314,3 +314,24 @@ html[lang="bn"] {
     animation-duration: 0s !important;
   }
 }
+
+@utility admin-panel {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  padding: 24px;
+}
+@utility admin-input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--input);
+  border-radius: 8px;
+  background: var(--background);
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 400;
+  &[type="color"] {
+    height: 44px;
+    padding: 5px;
+  }
+}
