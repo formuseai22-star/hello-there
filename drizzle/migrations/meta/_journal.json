@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798336633173,
+      "tag": "0000_initialize_bankok_mart",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798336679123,
+      "tag": "0001_restrict_shop_client_privileges",
+      "breakpoints": true
+    }
+  ]
+}

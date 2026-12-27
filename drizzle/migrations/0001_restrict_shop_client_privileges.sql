@@ -1,0 +1,3 @@
+REVOKE ALL ON TABLE public.store_settings, public.categories, public.products, public.hero_slides, public.promo_banners, public.orders FROM anon, authenticated;
+GRANT SELECT ON TABLE public.store_settings, public.categories, public.products, public.hero_slides, public.promo_banners TO anon, authenticated;
+GRANT ALL ON TABLE public.store_settings, public.categories, public.products, public.hero_slides, public.promo_banners, public.orders TO service_role;

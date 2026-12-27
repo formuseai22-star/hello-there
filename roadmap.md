@@ -1,5 +1,12 @@
 # Roadmap
 
+## Online database setup
+- [x] Connect Lovable Cloud and create shop settings, catalog, banners and private orders tables
+- [x] Initialize the database with the existing demo catalog (no customer data)
+- [x] Verify public reads, blocked online edits and private order access (13 tests pass; storefront/Admin smoke check passes)
+- [ ] Connect secure Admin sign-in and online saving — waiting for the user profile decision
+- Storefront and Admin still use the separate browser-local prototype; no automatic upload of local edits or orders
+
 ## First preview
 - [x] Storefront (BN/EN, photo banners, categories, products, promos, trust bar, footer, mobile nav)
 - [x] Search and category browsing, wishlist, product details and preview cart with shade/size/quantity

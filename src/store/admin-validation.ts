@@ -4,6 +4,8 @@ import type { StoreData } from "./types";
 export const hexColor = z.string().regex(/^#[0-9a-f]{6}$/i);
 export function safeMediaUrl(value: string): boolean {
   if (!value) return true;
+  // Project-owned media uses an origin-relative CDN path, not an external URL.
+  if (/^\/__l5e\/assets-v1\/[0-9a-f-]{36}\/[a-z0-9._-]+$/i.test(value)) return true;
   if (/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(value)) return true;
   try {
     return new URL(value).protocol === "https:";

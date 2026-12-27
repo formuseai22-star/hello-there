@@ -31,3 +31,6 @@ use the editor.
 
 ## Admin prototype
 - Keep Admin editing controls in src/components/admin and validation in src/store; /admin is a browser-local prototype gate, not privileged authentication, because this MVP explicitly uses local preview data.
+
+## Cloud boundary
+- Lovable Cloud catalog tables allow public reads only; orders remain private and the local prototype gate must never authorize Cloud writes, because online management requires verified accounts and protected roles.

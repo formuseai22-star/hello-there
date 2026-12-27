@@ -36,6 +36,9 @@ describe("Admin rules", () => {
     expect(safeMediaUrl("javascript:alert(1)")).toBe(false);
     expect(safeMediaUrl("data:image/svg+xml,<svg/>")).toBe(false);
     expect(safeMediaUrl("https://example.com/photo.jpg")).toBe(true);
+    expect(safeMediaUrl(seedData.products[0]!.images[0]!)).toBe(true);
+    expect(safeMediaUrl("//example.com/photo.jpg")).toBe(false);
+    expect(safeMediaUrl("/__l5e/assets-v1/../../unsafe.svg")).toBe(false);
   });
   it("prevents deletion of categories used by products or promos", () => {
     expect(categoryInUse(seedData, "makeup")).toBe(true);
