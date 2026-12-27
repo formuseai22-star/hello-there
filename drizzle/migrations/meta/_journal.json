@@ -15,6 +15,13 @@
       "when": 1798336679123,
       "tag": "0001_restrict_shop_client_privileges",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798337036727,
+      "tag": "0002_secure_admin_catalog_management",
+      "breakpoints": true
     }
   ]
 }
