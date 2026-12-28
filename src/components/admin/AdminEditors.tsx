@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { useStore } from "@/store/StoreProvider";
+import { useAdminStore } from "./AdminStoreProvider";
 import type { Category, HeroSlide, LText, Product, PromoBanner, Settings } from "@/store/types";
 import {
   categorySchema,
@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/select";
 
 export function useAdminText() {
-  const { lang } = useStore();
+  const { lang } = useAdminStore();
   return (en: string, bn: string) => (lang === "bn" ? bn : en);
 }
 export function Field({
@@ -261,7 +261,7 @@ function Panel({ children }: { children: ReactNode }) {
 }
 
 export function BrandEditor() {
-  const s = useStore();
+  const s = useAdminStore();
   const tx = useAdminText();
   const [draft, setDraft] = useState<Settings>(s.data.settings);
   useEffect(() => setDraft(s.data.settings), [s.data.settings]);
@@ -395,7 +395,7 @@ export function BrandEditor() {
   );
 }
 export function ProductEditor({ product, cancel }: { product: Product; cancel: () => void }) {
-  const s = useStore();
+  const s = useAdminStore();
   const tx = useAdminText();
   const [draft, setDraft] = useState(product);
   const change = <K extends keyof Product>(k: K, value: Product[K]) =>
@@ -556,7 +556,7 @@ export function ProductEditor({ product, cancel }: { product: Product; cancel: (
   );
 }
 export function CategoryEditor({ category, cancel }: { category: Category; cancel: () => void }) {
-  const s = useStore();
+  const s = useAdminStore();
   const tx = useAdminText();
   const [draft, setDraft] = useState(category);
   return (
@@ -604,7 +604,7 @@ export function BannerEditor({
   kind: "hero" | "promo";
   cancel: () => void;
 }) {
-  const s = useStore();
+  const s = useAdminStore();
   const tx = useAdminText();
   const [draft, setDraft] = useState(banner);
   const labels = {
