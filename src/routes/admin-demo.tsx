@@ -30,6 +30,7 @@ function AdminDemoPage() {
   const navigate = Route.useNavigate();
   const { tab } = Route.useSearch();
   const [unlocked, setUnlocked] = useState(false);
+  const [username, setUsername] = useState("admin");
   const [passcode, setPasscode] = useState("");
   const [error, setError] = useState(false);
   const tx = (en: string, bn: string) => (s.lang === "bn" ? bn : en);
@@ -58,12 +59,18 @@ function AdminDemoPage() {
               className="mt-6 grid gap-4"
               onSubmit={(event) => {
                 event.preventDefault();
-                if (passcode === ADMIN_PASSCODE) {
+                if (username.trim().toLowerCase() === "admin" && passcode === ADMIN_PASSCODE) {
                   setUnlocked(true);
                   setError(false);
                 } else setError(true);
               }}
             >
+              <Field
+                label={tx("Username", "ইউজারনেম")}
+                value={username}
+                required
+                onChange={setUsername}
+              />
               <Field
                 label={tx("Prototype passcode", "প্রোটোটাইপ পাসকোড")}
                 type="password"

@@ -115,8 +115,8 @@ function AdminWorkspaceInner({
           <p className="mt-3 rounded-lg border border-primary/20 bg-blush px-4 py-3 text-sm">
             {mode === "cloud"
               ? tx(
-                  "Online Admin · Changes are saved securely to your Lovable Cloud database.",
-                  "অনলাইন অ্যাডমিন · পরিবর্তন নিরাপদে আপনার Lovable Cloud ডেটাবেসে সংরক্ষিত হয়।",
+                  "Online Admin · Apply edits in each section, then click Save online changes to update the shop.",
+                  "অনলাইন অ্যাডমিন · বিভাগে সম্পাদনা প্রয়োগ করুন, তারপর শপ আপডেট করতে অনলাইন পরিবর্তন সংরক্ষণ করুন।",
                 )
               : tx(
                   "Local prototype · Changes save in this browser only. Checkout is not connected yet.",

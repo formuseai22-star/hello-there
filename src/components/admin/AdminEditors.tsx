@@ -135,10 +135,13 @@ export function Toggle({
 }
 function Actions({ cancel }: { cancel?: () => void }) {
   const tx = useAdminText();
+  const s = useAdminStore();
   return (
     <div className="flex gap-3 border-t pt-5">
       <button type="submit" className="shop-button">
-        {tx("Save changes", "পরিবর্তন সংরক্ষণ করুন")}
+        {s.mode === "cloud"
+          ? tx("Apply to online draft", "অনলাইন খসড়ায় প্রয়োগ করুন")
+          : tx("Save changes", "পরিবর্তন সংরক্ষণ করুন")}
       </button>
       {cancel && (
         <button type="button" className="rounded-lg border px-5 text-sm" onClick={cancel}>
@@ -287,7 +290,14 @@ export function BrandEditor() {
         }
         s.update((d) => ({ ...d, settings: parsed.data }));
         setDraft(parsed.data);
-        toast.success(tx("Shop settings updated", "শপের সেটিংস আপডেট হয়েছে"));
+        toast.success(
+          s.mode === "cloud"
+            ? tx(
+                "Draft updated — click Save online changes",
+                "খসড়া আপডেট হয়েছে — অনলাইন পরিবর্তন সংরক্ষণ করুন",
+              )
+            : tx("Shop settings updated", "শপের সেটিংস আপডেট হয়েছে"),
+        );
       }}
     >
       <Panel>
@@ -421,7 +431,11 @@ export function ProductEditor({ product, cancel }: { product: Product; cancel: (
             ? d.products.map((p) => (p.id === draft.id ? parsed.data : p))
             : [...d.products, parsed.data],
         }));
-        toast.success(tx("Product saved", "পণ্য সংরক্ষিত"));
+        toast.success(
+          s.mode === "cloud"
+            ? tx("Product applied to draft", "পণ্য খসড়ায় প্রয়োগ করা হয়েছে")
+            : tx("Product saved", "পণ্য সংরক্ষিত"),
+        );
         cancel();
       }}
     >

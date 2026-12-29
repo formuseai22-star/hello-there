@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { LogOut } from "lucide-react";
 import { toast } from "sonner";
+import { useState } from "react";
 
 import { AdminWorkspace } from "@/components/admin/AdminWorkspace";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,6 +21,13 @@ const adminStoreQuery = queryOptions({
 export const Route = createFileRoute("/_authenticated/admin")({
   validateSearch: z.object({ tab: z.string().optional() }),
   loader: ({ context }) => context.queryClient.ensureQueryData(adminStoreQuery),
+  errorComponent: ({ reset }) => (
+    <main className="store-width py-16">
+      <h1>Admin could not load / অ্যাডমিন লোড হয়নি</h1>
+      <button onClick={reset}>Try again / আবার চেষ্টা করুন</button>
+    </main>
+  ),
+  notFoundComponent: () => <main>Admin not found / অ্যাডমিন পাওয়া যায়নি</main>,
   head: () => ({
     meta: [
       { title: "Bankok Mart — Online Admin" },
@@ -41,28 +49,25 @@ function CloudAdminPage() {
   const queryClient = useQueryClient();
   const { data: store } = useSuspenseQuery(adminStoreQuery);
   const save = useServerFn(saveAdminStore);
+  const [draft, setDraft] = useState<StoreData | null>(null);
   const tx = (en: string, bn: string) => (s.lang === "bn" ? bn : en);
   const mutation = useMutation({
     mutationFn: async (input: { changes: CatalogChange[]; next: StoreData }) => {
       await save({ data: { changes: input.changes } });
     },
-    onMutate: async ({ next }) => {
-      await queryClient.cancelQueries({ queryKey: ["admin-store"] });
-      const previous = queryClient.getQueryData<StoreData | null>(["admin-store"]);
-      queryClient.setQueryData(["admin-store"], next);
-      return { previous };
-    },
-    onError: (_error, _input, context) => {
-      if (context) queryClient.setQueryData(["admin-store"], context.previous);
+    onError: () => {
       toast.error(
         tx(
-          "Could not save to Cloud. Your change was rolled back.",
-          "Cloud-এ সংরক্ষণ করা যায়নি। পরিবর্তন ফিরিয়ে নেওয়া হয়েছে।",
+          "Cloud save failed. Your draft is still here.",
+          "Cloud-এ সংরক্ষণ ব্যর্থ হয়েছে। খসড়া এখানে আছে।",
         ),
       );
     },
     onSuccess: () => {
+      setDraft(null);
+      toast.success(tx("Saved to Cloud", "Cloud-এ সংরক্ষিত"));
       void queryClient.invalidateQueries({ queryKey: ["admin-store"] });
+      void queryClient.invalidateQueries({ queryKey: ["public-store"] });
     },
   });
 
@@ -100,35 +105,51 @@ function CloudAdminPage() {
     );
   }
 
-  const update = (fn: (data: StoreData) => StoreData) => {
-    const current = queryClient.getQueryData<StoreData | null>(["admin-store"]) ?? store;
-    if (!current) return;
-    const next = fn(current);
-    const changes = diffStoreData(current, next);
-    if (changes.length === 0) return;
-    mutation.mutate({ changes, next });
-  };
+  const update = (fn: (data: StoreData) => StoreData) =>
+    setDraft((current) => fn(current ?? store));
+  const changes = diffStoreData(store, draft ?? store);
 
   return (
-    <AdminWorkspace
-      mode="cloud"
-      data={store}
-      lang={s.lang}
-      setLang={s.setLang}
-      update={update}
-      tab={tab}
-      onTabChange={(nextTab) => void navigate({ to: "/admin", search: { tab: nextTab } })}
-      onExit={() => void signOut()}
-      saving={mutation.isPending}
-      saveError={
-        mutation.isError
-          ? tx(
-              "Cloud save failed. Reload before trying again.",
-              "Cloud-এ সংরক্ষণ ব্যর্থ হয়েছে। আবার চেষ্টার আগে ডেটা লোড করুন।",
-            )
-          : null
-      }
-      onRetry={() => void queryClient.invalidateQueries({ queryKey: ["admin-store"] })}
-    />
+    <>
+      <div className="store-width flex flex-wrap items-center justify-between gap-3 py-4">
+        <p className="text-sm" role="status">
+          {changes.length
+            ? tx("Unsaved online changes", "অনলাইন পরিবর্তন সংরক্ষিত নয়")
+            : tx("Cloud data is up to date", "Cloud ডেটা হালনাগাদ আছে")}
+        </p>
+        <button
+          className="shop-button"
+          disabled={!changes.length || mutation.isPending}
+          onClick={() => mutation.mutate({ changes, next: draft ?? store })}
+        >
+          {tx("Save online changes", "অনলাইন পরিবর্তন সংরক্ষণ করুন")}
+        </button>
+      </div>
+      <fieldset disabled={mutation.isPending} className="min-w-0">
+        <AdminWorkspace
+          mode="cloud"
+          data={draft ?? store}
+          lang={s.lang}
+          setLang={s.setLang}
+          update={update}
+          tab={tab}
+          onTabChange={(nextTab) => void navigate({ to: "/admin", search: { tab: nextTab } })}
+          onExit={() => void signOut()}
+          saving={mutation.isPending}
+          saveError={
+            mutation.isError
+              ? tx(
+                  "Cloud save failed. Reload before trying again.",
+                  "Cloud-এ সংরক্ষণ ব্যর্থ হয়েছে। আবার চেষ্টার আগে ডেটা লোড করুন।",
+                )
+              : null
+          }
+          onRetry={() => {
+            setDraft(null);
+            void queryClient.invalidateQueries({ queryKey: ["admin-store"] });
+          }}
+        />
+      </fieldset>
+    </>
   );
 }

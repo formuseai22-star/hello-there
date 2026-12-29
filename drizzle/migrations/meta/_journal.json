@@ -22,6 +22,13 @@
       "when": 1798337036727,
       "tag": "0002_secure_admin_catalog_management",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798557271230,
+      "tag": "0003_username_profiles",
+      "breakpoints": true
     }
   ]
 }

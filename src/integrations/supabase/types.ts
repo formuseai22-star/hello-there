@@ -164,6 +164,22 @@ export type Database = {
           },
         ]
       }
+      profiles: {
+        Row: {
+          id: string
+          username: string
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+          username: string
+        }
+        Update: {
+          id?: string
+          username?: string
+        }
+        Relationships: []
+      }
       promo_banners: {
         Row: {
           category_id: string
