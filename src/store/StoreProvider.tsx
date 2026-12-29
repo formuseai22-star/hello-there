@@ -51,8 +51,16 @@ function readableOn(hex: string): string {
   return lum > 0.62 ? "#231a1f" : "#ffffff";
 }
 
-export function StoreProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<StoreData>(seedData);
+export function StoreProvider({
+  children,
+  initialData,
+  persistCatalog = true,
+}: {
+  children: ReactNode;
+  initialData?: StoreData;
+  persistCatalog?: boolean;
+}) {
+  const [data, setData] = useState<StoreData>(initialData ?? seedData);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [langChoice, setLangChoice] = useState<Lang | null>(null);
@@ -61,7 +69,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [activeProductId, openProduct] = useState<string | null>(null);
 
   useEffect(() => {
-    const stored = localRepository.load();
+    const stored = persistCatalog ? localRepository.load() : initialData;
     if (stored) setData(stored);
     const session = loadSession();
     if (session) {
@@ -70,15 +78,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setLangChoice(session.lang);
     }
     setHydrated(true);
-  }, []);
+  }, [initialData, persistCatalog]);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || !persistCatalog) return;
     if (!localRepository.save(data)) {
       toast.error(translate(langChoice ?? data.settings.defaultLang, "storageFull"));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, hydrated]);
+  }, [data, hydrated, persistCatalog]);
 
   useEffect(() => {
     if (hydrated) saveSession({ cart, wishlist, lang: langChoice });

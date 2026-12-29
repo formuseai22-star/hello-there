@@ -1,9 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Json } from "@/integrations/supabase/types";
-import { storeFromRows, type CatalogChange } from "@/store/cloud";
+import { storeFromRows } from "@/store/cloud";
 
 const changeSchema = z.object({
   table: z.enum(["store_settings", "categories", "products", "hero_slides", "promo_banners"]),
@@ -11,18 +13,6 @@ const changeSchema = z.object({
   before: z.unknown(),
   after: z.unknown(),
 });
-
-async function requireAdmin(
-  supabase: Parameters<typeof requireSupabaseAuth>[0] extends never ? never : any,
-  userId: string,
-): Promise<void> {
-  const { data, error } = await supabase.rpc("has_role", {
-    _user_id: userId,
-    _role: "admin",
-  });
-  if (error) throw error;
-  if (!data) throw new Error("Admin permission required");
-}
 
 export const getAdminStore = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -40,7 +30,11 @@ export const getAdminStore = createServerFn({ method: "GET" })
       context.supabase.from("products").select("*").order("id"),
       context.supabase.from("hero_slides").select("*").order("id"),
       context.supabase.from("promo_banners").select("*").order("id"),
-      context.supabase.from("orders").select("*").order("created_at", { ascending: false }).limit(50),
+      context.supabase
+        .from("orders")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(50),
     ]);
     const error =
       settings.error ||
@@ -51,12 +45,12 @@ export const getAdminStore = createServerFn({ method: "GET" })
       orders.error;
     if (error) throw error;
     return storeFromRows({
-      settings: settings.data,
-      categories: categories.data,
-      products: products.data,
-      heroSlides: heroSlides.data,
-      promos: promos.data,
-      orders: orders.data,
+      settings: settings.data!,
+      categories: categories.data!,
+      products: products.data!,
+      heroSlides: heroSlides.data!,
+      promos: promos.data!,
+      orders: orders.data!,
     });
   });
 
@@ -76,3 +70,40 @@ export const saveAdminStore = createServerFn({ method: "POST" })
     if (error) throw new Error("The shop could not be saved. Reload and try again.");
     return { ok: true };
   });
+
+export const getPublicStore = createServerFn({ method: "GET" }).handler(async () => {
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+  const url = process.env["SUPABASE_URL"];
+  if (!key || !url) throw new Error("Shop connection unavailable");
+  const client = createClient<Database>(url, key, {
+    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+    global: {
+      fetch: (input, init) => {
+        const headers = new Headers(init?.headers);
+        if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`) {
+          headers.delete("Authorization");
+        }
+        headers.set("apikey", key);
+        return fetch(input, { ...init, headers });
+      },
+    },
+  });
+  const [settings, categories, products, heroSlides, promos] = await Promise.all([
+    client.from("store_settings").select("*").eq("id", true).single(),
+    client.from("categories").select("*").order("id").limit(100),
+    client.from("products").select("*").order("id").limit(100),
+    client.from("hero_slides").select("*").order("id").limit(100),
+    client.from("promo_banners").select("*").order("id").limit(100),
+  ]);
+  const error =
+    settings.error || categories.error || products.error || heroSlides.error || promos.error;
+  if (error) throw new Error("Shop could not be loaded");
+  return storeFromRows({
+    settings: settings.data!,
+    categories: categories.data!,
+    products: products.data!,
+    heroSlides: heroSlides.data!,
+    promos: promos.data!,
+    orders: [],
+  });
+});

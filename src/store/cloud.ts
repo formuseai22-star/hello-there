@@ -14,11 +14,7 @@ import type {
 } from "./types";
 
 export type CatalogTable =
-  | "store_settings"
-  | "categories"
-  | "products"
-  | "hero_slides"
-  | "promo_banners";
+  "store_settings" | "categories" | "products" | "hero_slides" | "promo_banners";
 
 export interface CatalogChange {
   table: CatalogTable;
@@ -193,7 +189,7 @@ function productToRow(product: Product): ProductRow {
     compare_price: product.comparePrice,
     rating: product.rating,
     reviews: product.reviews,
-    variants: product.variants,
+    variants: product.variants.map((variant) => ({ ...variant })),
     sizes: product.sizes,
     featured: product.featured,
     in_stock: product.inStock,

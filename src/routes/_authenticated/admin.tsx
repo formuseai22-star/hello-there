@@ -54,7 +54,12 @@ function CloudAdminPage() {
     },
     onError: (_error, _input, context) => {
       if (context) queryClient.setQueryData(["admin-store"], context.previous);
-      toast.error(tx("Could not save to Cloud. Your change was rolled back.", "Cloud-এ সংরক্ষণ করা যায়নি। পরিবর্তন ফিরিয়ে নেওয়া হয়েছে।"));
+      toast.error(
+        tx(
+          "Could not save to Cloud. Your change was rolled back.",
+          "Cloud-এ সংরক্ষণ করা যায়নি। পরিবর্তন ফিরিয়ে নেওয়া হয়েছে।",
+        ),
+      );
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["admin-store"] });
@@ -72,7 +77,9 @@ function CloudAdminPage() {
     return (
       <main className="mx-auto max-w-md px-5 py-16">
         <div className="admin-panel">
-          <h1 className="font-display text-3xl">{tx("Admin access needed", "অ্যাডমিন অনুমতি প্রয়োজন")}</h1>
+          <h1 className="font-display text-3xl">
+            {tx("Admin access needed", "অ্যাডমিন অনুমতি প্রয়োজন")}
+          </h1>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
             {tx(
               "Your account is signed in, but it has no Admin role. Ask the shop owner to grant Admin access in Lovable Cloud. The local 1234 passcode cannot unlock online editing.",
@@ -113,7 +120,14 @@ function CloudAdminPage() {
       onTabChange={(nextTab) => void navigate({ to: "/admin", search: { tab: nextTab } })}
       onExit={() => void signOut()}
       saving={mutation.isPending}
-      saveError={mutation.isError ? tx("Cloud save failed. Reload before trying again.", "Cloud-এ সংরক্ষণ ব্যর্থ হয়েছে। আবার চেষ্টার আগে ডেটা লোড করুন।") : null}
+      saveError={
+        mutation.isError
+          ? tx(
+              "Cloud save failed. Reload before trying again.",
+              "Cloud-এ সংরক্ষণ ব্যর্থ হয়েছে। আবার চেষ্টার আগে ডেটা লোড করুন।",
+            )
+          : null
+      }
       onRetry={() => void queryClient.invalidateQueries({ queryKey: ["admin-store"] })}
     />
   );

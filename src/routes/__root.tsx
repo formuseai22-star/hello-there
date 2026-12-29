@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { StoreProvider } from "@/store/StoreProvider";
+import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
   return (
@@ -84,10 +85,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Bankok Mart — Beauty, Skincare & Fashion" },
-      { name: "description", content: "Shop beauty, skincare and fashion from Bankok Mart and order directly on WhatsApp." },
+      {
+        name: "description",
+        content:
+          "Shop beauty, skincare and fashion from Bankok Mart and order directly on WhatsApp.",
+      },
       { name: "author", content: "Bankok Mart" },
       { property: "og:title", content: "Bankok Mart — Beauty, Skincare & Fashion" },
-      { property: "og:description", content: "Shop beauty, skincare and fashion from Bankok Mart and order directly on WhatsApp." },
+      {
+        property: "og:description",
+        content:
+          "Shop beauty, skincare and fashion from Bankok Mart and order directly on WhatsApp.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -127,6 +136,15 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      void router.invalidate();
+      if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
+    });
+    return () => data.subscription.unsubscribe();
+  }, [router, queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>

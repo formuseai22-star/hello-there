@@ -22,7 +22,9 @@ import {
   Minus,
   X,
 } from "lucide-react";
-import { useStore } from "@/store/StoreProvider";
+import { StoreProvider, useStore } from "@/store/StoreProvider";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { getPublicStore } from "@/lib/cloud-store.functions";
 import { canOrder, discountPercent, formatBDT } from "@/store/order";
 import type { Product } from "@/store/types";
 import {
@@ -40,12 +42,30 @@ import {
   SheetClose,
 } from "@/components/ui/sheet";
 
+const publicStoreQuery = queryOptions({
+  queryKey: ["public-store"],
+  queryFn: () => getPublicStore(),
+  staleTime: 0,
+});
+
 export const Route = createFileRoute("/")({
   validateSearch: z.object({
     q: z.string().optional(),
     category: z.string().optional(),
     view: z.string().optional(),
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(publicStoreQuery),
+  errorComponent: ({ reset }) => (
+    <main className="store-width py-16">
+      <h1>Shop temporarily unavailable / শপ সাময়িকভাবে অনুপলব্ধ</h1>
+      <button className="shop-button mt-4" onClick={reset}>
+        Try again / আবার চেষ্টা করুন
+      </button>
+    </main>
+  ),
+  notFoundComponent: () => (
+    <main className="store-width py-16">Shop not found / শপ পাওয়া যায়নি</main>
+  ),
   head: () => ({
     meta: [
       { title: "Bankok Mart — A little beauty, every day" },
@@ -63,7 +83,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: Index,
+  component: CloudStorefront,
 });
 
 const fallback =
@@ -96,6 +116,15 @@ function Photo({
         e.currentTarget.src = fallback;
       }}
     />
+  );
+}
+
+function CloudStorefront() {
+  const { data } = useSuspenseQuery(publicStoreQuery);
+  return (
+    <StoreProvider initialData={data} persistCatalog={false}>
+      <Index />
+    </StoreProvider>
   );
 }
 

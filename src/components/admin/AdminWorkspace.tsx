@@ -127,7 +127,10 @@ function AdminWorkspaceInner({
             <p className="mt-3 text-xs text-muted-foreground" role="status">
               {saving
                 ? tx("Saving to Cloud…", "Cloud-এ সংরক্ষণ হচ্ছে…")
-                : tx("Signed in with a protected Admin account.", "সুরক্ষিত অ্যাডমিন অ্যাকাউন্টে সাইন ইন করা আছে।")}
+                : tx(
+                    "Signed in with a protected Admin account.",
+                    "সুরক্ষিত অ্যাডমিন অ্যাকাউন্টে সাইন ইন করা আছে।",
+                  )}
             </p>
           )}
           {saveError && (
@@ -146,7 +149,10 @@ function AdminWorkspaceInner({
             { label: tx("Products", "পণ্য"), count: s.data.products.length },
             { label: tx("Categories", "ক্যাটাগরি"), count: s.data.categories.length },
             {
-              label: mode === "cloud" ? tx("Cloud orders", "Cloud অর্ডার") : tx("Local orders", "লোকাল অর্ডার"),
+              label:
+                mode === "cloud"
+                  ? tx("Cloud orders", "Cloud অর্ডার")
+                  : tx("Local orders", "লোকাল অর্ডার"),
               count: s.data.orders.length,
             },
           ].map((item) => (
@@ -263,7 +269,9 @@ function Products() {
                       s.update((data) => ({
                         ...data,
                         products: data.products.map((item) =>
-                          item.id === product.id ? { ...item, featured: event.target.checked } : item,
+                          item.id === product.id
+                            ? { ...item, featured: event.target.checked }
+                            : item,
                         ),
                       }))
                     }
@@ -279,7 +287,9 @@ function Products() {
                       s.update((data) => ({
                         ...data,
                         products: data.products.map((item) =>
-                          item.id === product.id ? { ...item, inStock: event.target.checked } : item,
+                          item.id === product.id
+                            ? { ...item, inStock: event.target.checked }
+                            : item,
                         ),
                       }))
                     }
@@ -300,7 +310,9 @@ function Products() {
               <button
                 className="px-2 py-2 text-destructive"
                 onClick={() => {
-                  if (window.confirm(tx(`Delete ${product.name.en}?`, `${product.name.bn} মুছবেন?`)))
+                  if (
+                    window.confirm(tx(`Delete ${product.name.en}?`, `${product.name.bn} মুছবেন?`))
+                  )
                     s.update((data) => ({
                       ...data,
                       products: data.products.filter((item) => item.id !== product.id),
@@ -429,8 +441,14 @@ function CategoriesBanners() {
                     if (window.confirm(tx("Delete this banner?", "এই ব্যানার মুছবেন?")))
                       s.update((data) =>
                         kind === "hero"
-                          ? { ...data, heroSlides: data.heroSlides.filter((entry) => entry.id !== item.id) }
-                          : { ...data, promos: data.promos.filter((entry) => entry.id !== item.id) },
+                          ? {
+                              ...data,
+                              heroSlides: data.heroSlides.filter((entry) => entry.id !== item.id),
+                            }
+                          : {
+                              ...data,
+                              promos: data.promos.filter((entry) => entry.id !== item.id),
+                            },
                       );
                   }}
                   aria-label={`${tx("Delete banner", "ব্যানার মুছুন")} ${s.lt(item.headline)}`}
@@ -471,7 +489,11 @@ function Orders() {
       {s.data.orders.length === 0 ? (
         <div className="py-14 text-center">
           <ClipboardList size={35} className="mx-auto mb-4 text-primary" />
-          <p>{cloud ? tx("No Cloud orders yet", "এখনও কোনো Cloud অর্ডার নেই") : tx("No local orders yet", "এখনও কোনো লোকাল অর্ডার নেই")}</p>
+          <p>
+            {cloud
+              ? tx("No Cloud orders yet", "এখনও কোনো Cloud অর্ডার নেই")
+              : tx("No local orders yet", "এখনও কোনো লোকাল অর্ডার নেই")}
+          </p>
         </div>
       ) : (
         s.data.orders.map((order) => (
