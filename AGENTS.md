@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,10 +28,13 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
 ## Admin prototype
-- Keep Admin editing controls in src/components/admin and validation in src/store; /admin is a browser-local prototype gate, not privileged authentication, because this MVP explicitly uses local preview data.
+
+- Keep Admin editing controls in src/components/admin and validation in src/store; /admin-demo is a browser-local prototype gate, not privileged authentication, because this MVP explicitly uses local preview data.
 
 ## Cloud boundary
-- Lovable Cloud catalog tables allow public reads only; orders remain private and the local prototype gate must never authorize Cloud writes, because online management requires verified accounts and protected roles.
+
+- Lovable Cloud catalog tables allow public reads and verified Admin writes only; orders remain private and the local prototype gate must never authorize Cloud writes, because online management requires verified accounts and protected roles.

@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -6,9 +6,10 @@ import { LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
 
+import { AccountSettings } from "@/components/admin/AccountSettings";
 import { AdminWorkspace } from "@/components/admin/AdminWorkspace";
 import { supabase } from "@/integrations/supabase/client";
-import { getAdminStore, saveAdminStore } from "@/lib/cloud-store.functions";
+import { changeAdminAccount, getAdminStore, saveAdminStore } from "@/lib/cloud-store.functions";
 import { diffStoreData, type CatalogChange } from "@/store/cloud";
 import { useStore } from "@/store/StoreProvider";
 import type { StoreData } from "@/store/types";
@@ -21,12 +22,7 @@ const adminStoreQuery = queryOptions({
 export const Route = createFileRoute("/_authenticated/admin")({
   validateSearch: z.object({ tab: z.string().optional() }),
   loader: ({ context }) => context.queryClient.ensureQueryData(adminStoreQuery),
-  errorComponent: ({ reset }) => (
-    <main className="store-width py-16">
-      <h1>Admin could not load / অ্যাডমিন লোড হয়নি</h1>
-      <button onClick={reset}>Try again / আবার চেষ্টা করুন</button>
-    </main>
-  ),
+  errorComponent: AdminError,
   notFoundComponent: () => <main>Admin not found / অ্যাডমিন পাওয়া যায়নি</main>,
   head: () => ({
     meta: [
@@ -49,6 +45,8 @@ function CloudAdminPage() {
   const queryClient = useQueryClient();
   const { data: store } = useSuspenseQuery(adminStoreQuery);
   const save = useServerFn(saveAdminStore);
+  const changeAccount = useServerFn(changeAdminAccount);
+  const accountMutation = useMutation({ mutationFn: changeAccount });
   const [draft, setDraft] = useState<StoreData | null>(null);
   const tx = (en: string, bn: string) => (s.lang === "bn" ? bn : en);
   const mutation = useMutation({
@@ -127,6 +125,22 @@ function CloudAdminPage() {
       </div>
       <fieldset disabled={mutation.isPending} className="min-w-0">
         <AdminWorkspace
+          accountSettings={
+            <AccountSettings
+              username={store.adminUsername}
+              onSave={async (input) => {
+                if (changes.length) throw new Error("Save catalog changes before updating login");
+                await accountMutation.mutateAsync({ data: input });
+                toast.success(
+                  tx(
+                    "Login updated. Sign in with your new details.",
+                    "লগইন আপডেট হয়েছে। নতুন তথ্য দিয়ে লগইন করুন।",
+                  ),
+                );
+                await signOut();
+              }}
+            />
+          }
           mode="cloud"
           data={draft ?? store}
           lang={s.lang}
@@ -151,5 +165,25 @@ function CloudAdminPage() {
         />
       </fieldset>
     </>
+  );
+}
+
+function AdminError({ reset }: { reset: () => void }) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  return (
+    <main className="store-width py-16">
+      <h1>Admin could not load / অ্যাডমিন লোড হয়নি</h1>
+      <button
+        className="shop-button mt-4"
+        onClick={async () => {
+          await queryClient.resetQueries({ queryKey: ["admin-store"] });
+          await router.invalidate();
+          reset();
+        }}
+      >
+        Try again / আবার চেষ্টা করুন
+      </button>
+    </main>
   );
 }

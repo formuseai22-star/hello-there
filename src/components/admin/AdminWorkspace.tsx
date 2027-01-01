@@ -8,6 +8,7 @@ import {
   LogOut,
   Package,
   Palette,
+  KeyRound,
   Plus,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -37,6 +38,7 @@ interface AdminWorkspaceProps {
   saving?: boolean;
   saveError?: string | null;
   onRetry?: () => void;
+  accountSettings?: React.ReactNode;
 }
 
 export function AdminWorkspace(props: AdminWorkspaceProps) {
@@ -68,6 +70,7 @@ function AdminWorkspaceInner({
   saving = false,
   saveError = null,
   onRetry,
+  accountSettings,
 }: AdminWorkspaceProps) {
   const s = useAdminStore();
   const tx = useAdminText();
@@ -76,6 +79,9 @@ function AdminWorkspaceInner({
     { id: "products", name: tx("Products", "পণ্য"), icon: Package },
     { id: "banners", name: tx("Categories & Banners", "ক্যাটাগরি ও ব্যানার"), icon: Images },
     { id: "orders", name: tx("Recent Orders", "সাম্প্রতিক অর্ডার"), icon: ClipboardList },
+    ...(accountSettings
+      ? [{ id: "account", name: tx("Login settings", "লগইন সেটিংস"), icon: KeyRound }]
+      : []),
   ];
   const active = tabs.some((item) => item.id === tab) ? tab : "brand";
 
@@ -191,6 +197,7 @@ function AdminWorkspaceInner({
             {active === "products" && <Products />}
             {active === "banners" && <CategoriesBanners />}
             {active === "orders" && <Orders />}
+            {active === "account" && accountSettings}
           </div>
         </div>
       </main>

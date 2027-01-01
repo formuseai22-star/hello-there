@@ -164,6 +164,7 @@ function Media({
 }) {
   const tx = useAdminText();
   const [uploading, setUploading] = useState(false);
+  const { mode } = useAdminStore();
   return (
     <div className="grid gap-3">
       <label className="grid gap-2 text-sm font-medium">
@@ -177,10 +178,18 @@ function Media({
       </label>
       <p className="text-xs text-muted-foreground">
         {tx(
-          "HTTPS image URLs. One per line for multiple photos. Or upload PNG, JPG or WebP (up to 1 MB each). Saved only in this browser.",
-          "HTTPS ছবির লিংক দিন। একাধিক ছবির জন্য প্রতি লাইনে একটি লিংক। অথবা PNG, JPG, WebP আপলোড করুন (প্রতিটি সর্বোচ্চ ১ MB)। শুধু এই ব্রাউজারে সংরক্ষিত।",
+          "HTTPS image URLs. One per line for multiple photos. Or upload PNG, JPG or WebP (up to 1 MB each). Apply photos to the section, then save changes.",
+          "HTTPS ছবির লিংক দিন। একাধিক ছবির জন্য প্রতি লাইনে একটি লিংক। অথবা PNG, JPG, WebP আপলোড করুন (প্রতিটি সর্বোচ্চ ১ MB)। বিভাগে ছবি প্রয়োগ করে পরিবর্তন সংরক্ষণ করুন।",
         )}
       </p>
+      {mode === "cloud" && (
+        <p className="text-xs text-muted-foreground">
+          {tx(
+            "Online images use HTTPS URLs. File upload previews are available in the local demo only.",
+            "অনলাইন ছবির জন্য HTTPS লিংক ব্যবহার করুন। ফাইল আপলোড প্রিভিউ শুধু লোকাল ডেমোতে আছে।",
+          )}
+        </p>
+      )}
       <label className="text-sm">
         {tx("Upload photos", "ছবি আপলোড করুন")}
         <input
@@ -188,7 +197,7 @@ function Media({
           type="file"
           accept="image/png,image/jpeg,image/webp"
           multiple={multiple}
-          disabled={uploading}
+          disabled={uploading || mode === "cloud"}
           onChange={async (e) => {
             const files = Array.from(e.target.files ?? []);
             if (

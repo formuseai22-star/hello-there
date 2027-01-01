@@ -7,7 +7,8 @@ import { toast } from "sonner";
 import { AdminWorkspace } from "@/components/admin/AdminWorkspace";
 import { Field } from "@/components/admin/AdminEditors";
 import { useStore } from "@/store/StoreProvider";
-import { ADMIN_PASSCODE } from "@/store/seed";
+import { changeLocalAdmin, localAdminUsername, verifyLocalAdmin } from "@/store/admin-account";
+import { AccountSettings } from "@/components/admin/AccountSettings";
 
 export const Route = createFileRoute("/admin-demo")({
   validateSearch: z.object({ tab: z.string().optional() }),
@@ -33,6 +34,7 @@ function AdminDemoPage() {
   const [username, setUsername] = useState("admin");
   const [passcode, setPasscode] = useState("");
   const [error, setError] = useState(false);
+  const [busy, setBusy] = useState(false);
   const tx = (en: string, bn: string) => (s.lang === "bn" ? bn : en);
 
   return (
@@ -57,12 +59,19 @@ function AdminDemoPage() {
             </p>
             <form
               className="mt-6 grid gap-4"
-              onSubmit={(event) => {
+              onSubmit={async (event) => {
                 event.preventDefault();
-                if (username.trim().toLowerCase() === "admin" && passcode === ADMIN_PASSCODE) {
-                  setUnlocked(true);
-                  setError(false);
-                } else setError(true);
+                setBusy(true);
+                try {
+                  if (await verifyLocalAdmin(username, passcode)) {
+                    setUnlocked(true);
+                    setError(false);
+                  } else setError(true);
+                } catch {
+                  setError(true);
+                } finally {
+                  setBusy(false);
+                }
               }}
             >
               <Field
@@ -79,14 +88,21 @@ function AdminDemoPage() {
                 onChange={setPasscode}
               />
               <p className="text-xs text-muted-foreground">
-                {tx("Demo passcode: 1234", "ডেমো পাসকোড: 1234")}
+                {tx(
+                  "First-use demo login: admin / 1234. Use your updated login if changed.",
+                  "প্রথমবারের ডেমো লগইন: admin / 1234। পরিবর্তন করলে নতুন লগইন ব্যবহার করুন।",
+                )}
               </p>
               {error && (
                 <p role="alert" className="text-sm text-destructive">
                   {tx("Incorrect passcode", "ভুল পাসকোড")}
                 </p>
               )}
-              <button className="shop-button justify-center" type="submit" disabled={!s.hydrated}>
+              <button
+                className="shop-button justify-center"
+                type="submit"
+                disabled={!s.hydrated || busy}
+              >
                 {tx("Open Local Demo", "লোকাল ডেমো খুলুন")}
               </button>
             </form>
@@ -103,6 +119,23 @@ function AdminDemoPage() {
         </main>
       ) : (
         <AdminWorkspace
+          accountSettings={
+            <AccountSettings
+              username={localAdminUsername()}
+              onSave={async (input) => {
+                await changeLocalAdmin(input);
+                setUsername(input.username);
+                setPasscode("");
+                setUnlocked(false);
+                toast.success(
+                  tx(
+                    "Login updated. Sign in with your new details.",
+                    "লগইন আপডেট হয়েছে। নতুন তথ্য দিয়ে লগইন করুন।",
+                  ),
+                );
+              }}
+            />
+          }
           mode="local"
           data={s.data}
           lang={s.lang}
